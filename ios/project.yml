@@ -1,0 +1,54 @@
+name: Tsuzuki
+options:
+  bundleIdPrefix: app.tsuzuki
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""          # Apple Developer のチームIDを入れる（実機・TestFlight用）
+targets:
+  Tsuzuki:
+    type: application
+    platform: iOS
+    sources: [Tsuzuki]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.tsuzuki.personal
+        TARGETED_DEVICE_FAMILY: "1"            # iPhoneのみ（大きい画面は後から）
+        INFOPLIST_KEY_CFBundleDisplayName: つづき
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: Tsuzuki/Tsuzuki.entitlements
+    info:
+      path: Tsuzuki/Info.plist
+      properties:
+        CFBundleDisplayName: つづき
+        UILaunchScreen: {}
+        UIBackgroundModes: [remote-notification]
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    entitlements:
+      path: Tsuzuki/Tsuzuki.entitlements
+      properties:
+        aps-environment: development
+  TsuzukiTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [TsuzukiTests]
+    dependencies:
+      - target: Tsuzuki
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Tsuzuki:
+    build:
+      targets:
+        Tsuzuki: all
+    test:
+      targets: [TsuzukiTests]

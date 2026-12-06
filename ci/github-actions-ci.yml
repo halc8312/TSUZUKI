@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  ios:
+    # iPhoneアプリはMacでしかビルドできない。ここでビルドとユニットテストを回す
+    runs-on: macos-15
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen をインストール
+        run: brew install xcodegen
+      - name: プロジェクトを生成
+        run: xcodegen generate
+      - name: シミュレーターを選ぶ
+        id: sim
+        run: |
+          ID=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - name: ビルドとテスト
+        run: |
+          xcodebuild test -project Tsuzuki.xcodeproj -scheme Tsuzuki \
+            -destination "id=${{ steps.sim.outputs.id }}" \
+            CODE_SIGNING_ALLOWED=NO | xcpretty || xcodebuild test -project Tsuzuki.xcodeproj -scheme Tsuzuki -destination "id=${{ steps.sim.outputs.id }}" CODE_SIGNING_ALLOWED=NO

@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy tsuzuki:8787 {
+		# 画面への即時配信（SSE）を溜めずに流す
+		flush_interval -1
+	}
+}

@@ -1,0 +1,26 @@
+# つづきサーバー（自分専用）。小さなVPS1台で動く構成：アプリ本体 ＋ HTTPSの入口（Caddy）
+services:
+  tsuzuki:
+    build: ../server
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - tsuzuki-data:/data
+    expose:
+      - "8787"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - DOMAIN=${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - tsuzuki
+volumes:
+  tsuzuki-data:
+  caddy-data:
