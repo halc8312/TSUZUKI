@@ -119,10 +119,10 @@ export class Templates {
   panelView(tid: string) {
     const t = this.get(tid);
     if (!t.panel) throw new HttpError(404, 'パネルではありません');
-    const cases = this.db.all(`SELECT id,title,state FROM cases WHERE template_id=? ORDER BY created DESC`, tid);
+    const cases = this.db.all(`SELECT id,title,state FROM cases WHERE template_id=? ORDER BY created DESC, rowid DESC`, tid);
     const summarize = (c: Row) => ({ caseId: c.id, title: c.title, state: c.state, ...this.resultOf(c.id) });
     const current = cases[0] && ['running', 'preparing', 'your_turn'].includes(cases[0].state) ? cases[0] : null;
-    const prevList = cases.filter(c => c !== current && ['complete', 'partial'].includes(c.state));
+    const prevList = cases.filter(c => c !== current && ['complete', 'partial', 'failed'].includes(c.state));
     return { template: this.view(t), previous: prevList[0] ? summarize(prevList[0]) : null, history: prevList.slice(1, 5).map(c => ({ caseId: c.id, title: c.title, state: c.state })), current: current ? summarize(current) : null };
   }
   private resultOf(caseId: string) {

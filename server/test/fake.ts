@@ -33,7 +33,7 @@ export function makeFake(overrides: Record<string, Handler> = {}, calls: { task?
     },
     extract: (_r, p) => {
       const name = SUBJECTS.find(s => p.includes(`対象「${s}」`))!;
-      const text = PAGES[`https://example.test/${encodeURIComponent(name)}`] ?? '';
+      const text = p.split('】\n').slice(1).join('】\n');
       const price = text.match(/料金は月額\d+円/)?.[0] ?? '';
       const off = text.match(/オフライン対応：(あり|なし)/)?.[0] ?? '';
       return { cells: [

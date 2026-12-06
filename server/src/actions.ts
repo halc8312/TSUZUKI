@@ -142,7 +142,11 @@ export class Actions {
     let res: ExecResult;
     try { res = await conn.execute(a); } catch (e: any) { res = { status: 'unknown', detail: e?.message }; }
     if (res.status === 'ok') this.db.run(`UPDATE actions SET state='executed', updated=?, result=COALESCE(result,?) WHERE id=?`, now(), JSON.stringify({ ok: true, at: now() }), aid);
-    else if (res.status === 'unknown') this.db.run(`UPDATE actions SET state='unknown', updated=?, result=? WHERE id=?`, now(), JSON.stringify({ unknown: true, detail: res.detail }), aid);
+    else if (res.status === 'unknown') {
+      const b = parse<any>(a.body, {});
+      this.db.run(`UPDATE actions SET state='unknown', updated=?, result=?, body=? WHERE id=?`, now(), JSON.stringify({ unknown: true, detail: res.detail }),
+        JSON.stringify({ ...b, note: `${conn.label}が実行されたか確認できません。重ねて行うと二重になる恐れがあります` }), aid);
+    }
     else { this.db.run(`UPDATE actions SET updated=?, result=? WHERE id=?`, now(), JSON.stringify({ error: res.detail }), aid); throw new HttpError(502, `実行できませんでした：${res.detail ?? ''}`); }
     const after = this.mustGet(aid);
     this.app.cases.event(a.case_id, 'action', { actionId: aid });

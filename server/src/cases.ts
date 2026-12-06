@@ -12,10 +12,10 @@ const T: Record<State, State[]> = {
   running: ['your_turn', 'stopped', 'complete', 'partial', 'failed', 'sleeping', 'shelved'],
   your_turn: ['running', 'sleeping', 'stopped', 'complete', 'partial', 'failed', 'shelved'],
   stopped: ['running', 'partial', 'failed', 'shelved', 'sleeping'],
-  sleeping: ['running', 'stopped', 'shelved'],
-  complete: ['running', 'shelved', 'stopped'],
-  partial: ['running', 'shelved', 'stopped', 'sleeping'],
-  failed: ['running', 'shelved', 'stopped'],
+  sleeping: ['running', 'your_turn', 'stopped', 'shelved'],
+  complete: ['running', 'your_turn', 'shelved', 'stopped', 'sleeping'],
+  partial: ['running', 'your_turn', 'shelved', 'stopped', 'sleeping', 'complete'],
+  failed: ['running', 'your_turn', 'shelved', 'stopped', 'sleeping'],
   shelved: ['running', 'preparing', 'your_turn', 'stopped', 'sleeping', 'complete', 'partial', 'failed'],
 };
 
